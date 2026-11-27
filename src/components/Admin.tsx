@@ -1,19 +1,21 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Database, Download, KeyRound, Lock, Save, ShieldCheck, Upload } from 'lucide-react';
 import type { ClinicSettings } from '@/lib/types';
+import { t, type Language, LANGUAGE_OPTIONS } from '@/lib/i18n';
 import type { BackupPayload } from '@/lib/db';
 import { exportBackup, getSettings, importBackup, saveSettings } from '@/lib/db';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface AdminProps {
   settings: ClinicSettings;
+  language: Language;
   onSettingsChange: (s: ClinicSettings) => void;
   onBack: () => void;
 }
 
 type PinMode = 'locked' | 'unlocked';
 
-export default function Admin({ settings, onSettingsChange, onBack }: AdminProps) {
+export default function Admin({ settings, language, onSettingsChange, onBack }: AdminProps) {
   const isSetup = !settings.pin;
   const [pinMode, setPinMode] = useState<PinMode>(isSetup ? 'unlocked' : 'locked');
   const [pinInput, setPinInput] = useState('');
@@ -33,7 +35,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
       setPinInput('');
       setError(null);
     } else {
-      setError('Incorrect PIN. Please try again.');
+      setError(t(language, 'incorrectPin'));
       setPinInput('');
     }
   };
@@ -43,7 +45,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
     try {
       await saveSettings(next);
       onSettingsChange(next);
-      setStatus('Settings saved on this device.');
+      setStatus(t(language, 'settingsSaved'));
       setError(null);
     } catch (err) {
       console.error(err);
@@ -78,7 +80,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setStatus('Backup file created. Store it somewhere safe.');
+      setStatus(t(language, 'backupCreated')); 
     } catch (err) {
       console.error(err);
       setError('The backup could not be created on this device.');
@@ -105,7 +107,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
     if (!payload) return;
     try {
       const result = await importBackup(payload);
-      setStatus(`Backup restored: ${result.templates} templates and ${result.signed} signed documents.`);
+      setStatus(t(language, 'backupRestored', { templates: result.templates, signed: result.signed }));
       const fresh = await getSettings();
       setDraft(fresh);
       setLogoData(fresh.logo);
@@ -120,13 +122,13 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
     return (
       <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
         <button onClick={onBack} className="btn-ghost -ml-2">
-          <ArrowLeft size={20} /> Back to dashboard
+          <ArrowLeft size={20} /> {t(language, 'backToDashboard')}
         </button>
         <div className="card mt-4 p-8 text-center">
           <Lock size={40} className="mx-auto text-teal-600" />
-          <h2 className="mt-4 text-xl font-semibold text-slate-900">Admin area</h2>
+          <h2 className="mt-4 text-xl font-semibold text-slate-900">{t(language, 'adminArea')}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Enter the admin PIN to manage templates and clinic settings.
+            {t(language, 'adminPinDescription')}
           </p>
           <input
             className="input mt-6 text-center text-2xl tracking-[0.4em]"
@@ -142,7 +144,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
           />
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
           <button onClick={tryUnlock} disabled={pinInput.length === 0} className="btn-primary mt-4 w-full">
-            Unlock
+            {t(language, 'unlock')}
           </button>
         </div>
       </div>
@@ -152,10 +154,10 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
       <button onClick={onBack} className="btn-ghost -ml-2">
-        <ArrowLeft size={20} /> Back to dashboard
+        <ArrowLeft size={20} /> {t(language, 'backToDashboard')}
       </button>
 
-      <h2 className="mt-2 text-2xl font-semibold text-slate-900">Admin & Clinic Settings</h2>
+      <h2 className="mt-2 text-2xl font-semibold text-slate-900">{t(language, 'adminClinicSettings')}</h2>
 
       {status && (
         <p className="mt-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-800">{status}</p>
@@ -166,11 +168,11 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
 
       <div className="card mt-4 p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <ShieldCheck size={20} className="text-teal-600" /> Clinic details
+          <ShieldCheck size={20} className="text-teal-600" /> {t(language, 'clinicDetails')}
         </h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="clinic-name">Clinic name</label>
+            <label className="label" htmlFor="clinic-name">{t(language, 'clinicName')}</label>
             <input
               id="clinic-name"
               className="input"
@@ -179,7 +181,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
             />
           </div>
           <div>
-            <label className="label" htmlFor="clinic-phone">Phone</label>
+            <label className="label" htmlFor="clinic-phone">{t(language, 'phoneNumber')}</label>
             <input
               id="clinic-phone"
               className="input"
@@ -189,7 +191,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
             />
           </div>
           <div>
-            <label className="label" htmlFor="clinic-email">Email</label>
+            <label className="label" htmlFor="clinic-email">{t(language, 'email')}</label>
             <input
               id="clinic-email"
               className="input"
@@ -199,7 +201,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="clinic-address">Address</label>
+            <label className="label" htmlFor="clinic-address">{t(language, 'address')}</label>
             <textarea
               id="clinic-address"
               className="input min-h-[80px] py-3"
@@ -209,17 +211,32 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
           </div>
         </div>
 
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <label className="label" htmlFor="app-language">{t(language, 'language')}</label>
+          <select
+            id="app-language"
+            className="input mt-2"
+            value={draft.language}
+            onChange={(e) => setDraft({ ...draft, language: e.target.value as Language })}
+          >
+            {LANGUAGE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500">{t(language, 'languageDescription')}</p>
+        </div>
+
         <div className="mt-4 flex flex-wrap items-center gap-4">
           {logoData ? (
-            <img src={logoData} alt="Clinic logo" className="h-16 w-16 rounded-xl border border-slate-200 object-contain p-1" />
+            <img src={logoData} alt={t(language, 'clinicLogo')} className="h-16 w-16 rounded-xl border border-slate-200 object-contain p-1" />
           ) : (
             <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-slate-300 text-xs text-slate-400">
-              No logo
+              {t(language, 'noLogo')}
             </div>
           )}
           <div className="flex flex-wrap gap-2">
             <label className="btn-secondary min-h-[40px] cursor-pointer px-3 text-sm">
-              <Upload size={16} /> Upload logo
+              <Upload size={16} /> {t(language, 'uploadLogo')}
               <input
                 type="file"
                 accept="image/*"
@@ -239,7 +256,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
                 }}
                 className="btn-secondary min-h-[40px] px-3 text-sm text-red-600"
               >
-                Remove
+                {t(language, 'remove')}
               </button>
             )}
           </div>
@@ -250,21 +267,20 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
           className="btn-primary mt-5 w-full sm:w-auto"
           type="button"
         >
-          <Save size={18} /> Save clinic details
+          <Save size={18} /> {t(language, 'saveClinicDetails')}
         </button>
       </div>
 
       <div className="card mt-4 p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <KeyRound size={20} className="text-teal-600" /> Admin PIN
+          <KeyRound size={20} className="text-teal-600" /> {t(language, 'adminPin')}
         </h3>
         <p className="mt-1 text-sm text-slate-500">
-          The PIN protects template editing and these settings. The patient signing screen stays
-          simple and PIN-free.
+          {t(language, 'pinDescription')}
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="new-pin">New 4-8 digit PIN</label>
+            <label className="label" htmlFor="new-pin">{t(language, 'newPin')}</label>
             <input
               id="new-pin"
               className="input tracking-widest"
@@ -277,7 +293,7 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
             />
           </div>
           <div>
-            <label className="label" htmlFor="confirm-pin">Repeat PIN</label>
+            <label className="label" htmlFor="confirm-pin">{t(language, 'repeatPin')}</label>
             <input
               id="confirm-pin"
               className="input tracking-widest"
@@ -293,11 +309,11 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
         <button
           onClick={() => {
             if (newPin.length < 4) {
-              setError('The PIN must be at least 4 digits.');
+              setError(t(language, 'pinMinLength')); 
               return;
             }
             if (newPin !== confirmPin) {
-              setError('The two PINs do not match.');
+              setError(t(language, 'pinsMismatch')); 
               return;
             }
             void persist({ ...draft, pin: newPin });
@@ -307,25 +323,23 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
           className="btn-secondary mt-4"
           type="button"
         >
-          Update PIN
+          {t(language, 'updatePin')}
         </button>
       </div>
 
       <div className="card mb-10 mt-4 p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <Database size={20} className="text-teal-600" /> Backup & restore
+          <Database size={20} className="text-teal-600" /> {t(language, 'backupRestore')}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-slate-500">
-          All data lives only on this device. Export a backup file regularly and keep it somewhere
-          safe - local storage is not a guaranteed permanent backup and can be lost if browser data
-          is cleared.
+          {t(language, 'backupDescription')}
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <button onClick={() => void handleExport()} className="btn-primary flex-1" type="button">
-            <Download size={18} /> Export backup
+            <Download size={18} /> {t(language, 'exportBackup')}
           </button>
           <button onClick={() => fileRef.current?.click()} className="btn-secondary flex-1" type="button">
-            <Upload size={18} /> Import backup
+            <Upload size={18} /> {t(language, 'importBackup')}
           </button>
           <input
             ref={fileRef}
@@ -343,9 +357,10 @@ export default function Admin({ settings, onSettingsChange, onBack }: AdminProps
 
       {confirmImport && (
         <ConfirmDialog
-          title="Restore this backup?"
-          message={`This will merge ${confirmImport.templates?.length ?? 0} templates and ${confirmImport.signed?.length ?? 0} signed documents into what is stored on this device. Existing records with the same IDs will be replaced.`}
-          confirmLabel="Restore backup"
+          title={t(language, 'restoreBackupTitle')}
+          message={t(language, 'restoreBackupMessage', { templates: confirmImport.templates?.length ?? 0, signed: confirmImport.signed?.length ?? 0 })}
+          confirmLabel={t(language, 'restoreBackupConfirm')}
+          language={language}
           onConfirm={() => void confirmImportNow()}
           onCancel={() => setConfirmImport(null)}
         />

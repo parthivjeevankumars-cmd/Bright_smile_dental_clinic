@@ -113,7 +113,7 @@ export default function ConsentFlow({ template, clinic, language, onBack, onSign
                 </button>
               ) : (
                 <a href={pdfUrl} target="_blank" rel="noreferrer" className="btn-secondary flex-1">
-                  Open
+                  {t(language, 'open')}
                 </a>
               )}
             </div>

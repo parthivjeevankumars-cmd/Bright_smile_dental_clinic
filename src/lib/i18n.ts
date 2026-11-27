@@ -405,7 +405,7 @@ const translations = {
 type TranslationKey = keyof typeof translations.en;
 
 export function t(language: Language, key: TranslationKey, values?: Record<string, string | number>): string {
-  let text = translations[language][key] ?? translations.en[key];
+  let text: string = translations[language][key] ?? translations.en[key];
   for (const [name, value] of Object.entries(values ?? {})) {
     text = text.replace(`{${name}}`, String(value));
   }

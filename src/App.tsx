@@ -109,7 +109,7 @@ export default function App() {
     const copy: ConsentTemplate = {
       ...t,
       id: uid(),
-      title: `${t.title} (copy)`,},{
+      title: `${t.title} (copy)`,
       treatmentName: t.treatmentName,
       sections: t.sections.map((s) => ({ ...s, id: uid() })),
       archived: false,
@@ -284,7 +284,7 @@ export default function App() {
           template={activeTemplate}
           language={language}
           onChange={(t) => {
-            setActiveTemplate(template);
+            setActiveTemplate(t);
             void persistTemplate(t);
           }}
           onBack={() => {
@@ -430,7 +430,7 @@ export default function App() {
                   <Pencil size={16} />
                 </button>
                 <button
-                  onClick={() => void duplicateTemplate(t)}
+                  onClick={() => void duplicateTemplate(template)}
                   className="btn-secondary min-h-[44px] px-3"
                   aria-label={`${t(language, 'duplicate')} ${template.title}`}
                 >
