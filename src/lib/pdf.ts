@@ -66,7 +66,7 @@ export async function generateConsentPdf(
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
-  doc.text(clinic.name || 'Dental Clinic', clinic.logo ? MARGIN + 26 : MARGIN, 16);
+  doc.text(clinic.name || 'Dental Bliss', clinic.logo ? MARGIN + 26 : MARGIN, 16);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -192,7 +192,7 @@ export async function generateConsentPdf(
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
     doc.text(
-      `${clinic.name || 'Dental Clinic'} - Consent record - Page ${p} of ${pages}`,
+      `${clinic.name || 'Dental Bliss'} - Consent record - Page ${p} of ${pages}`,
       PAGE_W / 2,
       PAGE_H - 10,
       { align: 'center' },
