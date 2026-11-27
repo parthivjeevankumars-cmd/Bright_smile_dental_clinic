@@ -106,7 +106,7 @@ function seedTemplates(): ConsentTemplate[] {
 
 export const DEFAULT_SETTINGS: ClinicSettings = {
   id: 'clinic',
-  name: 'Bright Smile Dental Clinic',
+  name: 'Dental Bliss',
   logo: null,
   phone: '',
   email: '',
@@ -219,7 +219,7 @@ export async function getSettings(): Promise<ClinicSettings> {
       id: 'clinic',
       language: stored?.language === 'hi' || stored?.language === 'mr' ? stored.language : 'en',
     };
-    if (settings.name === 'Bright Smile Dental Clinic') settings.name = DEFAULT_SETTINGS.name;
+    if (settings.name === 'Bright Smile Dental Clinic') settings.name = 'Dental Bliss';
     return settings;
   } catch (err) {
     console.error('Failed to load settings', err);
