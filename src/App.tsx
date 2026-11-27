@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { ClinicSettings, ConsentTemplate, SignedConsent } from '@/lib/types';
+import { t } from '@/lib/i18n';
 import { uid } from '@/lib/types';
 import {
   DEFAULT_SETTINGS,
@@ -83,10 +84,10 @@ export default function App() {
     const now = Date.now();
     const blank: ConsentTemplate = {
       id: uid(),
-      title: 'New Consent Form',
-      treatmentName: 'New Consent Form',
+      title: t(settings.language, 'newConsentForm'),
+      treatmentName: t(settings.language, 'newConsentForm'),
       intro: '',
-      sections: [{ id: uid(), heading: 'Section heading', body: 'Section text.' }],
+      sections: [{ id: uid(), heading: t(settings.language, 'sectionHeading'), body: t(settings.language, 'sectionText') }],
       acknowledgment: '',
       archived: false,
       createdAt: now,
@@ -108,7 +109,7 @@ export default function App() {
     const copy: ConsentTemplate = {
       ...t,
       id: uid(),
-      title: `${t.title} (copy)`,
+      title: `${t.title} (copy)`,},{
       treatmentName: t.treatmentName,
       sections: t.sections.map((s) => ({ ...s, id: uid() })),
       archived: false,
@@ -180,12 +181,18 @@ export default function App() {
     }
   };
 
+  const language = settings.language;
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   if (state === 'loading') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-center">
           <ClipboardList size={44} className="mx-auto animate-pulse text-teal-600" />
-          <p className="mt-4 text-slate-500">Loading your clinic data...</p>
+          <p className="mt-4 text-slate-500">{t(language, 'loadingData')}</p>
         </div>
       </div>
     );
@@ -197,12 +204,12 @@ export default function App() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <div className="card max-w-md p-8 text-center">
-          <p className="font-semibold text-slate-900">Stored data could not be opened</p>
+          <p className="font-semibold text-slate-900">{t(language, 'storedDataError')}</p>
           <p className="mt-2 text-sm text-slate-600">{loadError}</p>
           {embeddedPreview ? (
             <>
               <p className="mt-4 text-sm text-slate-500">
-                This preview window may block private device storage. Open the published app in a new browser tab instead.
+                {t(language, 'previewStorage')}
               </p>
               <a
                 href={window.location.href}
@@ -210,12 +217,12 @@ export default function App() {
                 rel="noreferrer"
                 className="btn-primary mt-5 inline-flex"
               >
-                Open app in a new tab
+                {t(language, 'openNewTab')}
               </a>
             </>
           ) : (
             <p className="mt-4 text-sm text-slate-500">
-              Try reloading the app in a normal Safari or Chrome window. Private browsing modes may block saved data.
+              {t(language, 'reloadStorage')}
             </p>
           )}
         </div>
@@ -236,33 +243,33 @@ export default function App() {
           )}
           <div className="min-w-0">
             <p className="truncate font-semibold leading-tight text-slate-900">{settings.name}</p>
-            <p className="text-xs text-slate-500">Consent Manager</p>
+            <p className="text-xs text-slate-500">{t(language, 'consentManager')}</p>
           </div>
         </button>
         <div className="flex shrink-0 items-center gap-1">
           <button
             onClick={() => setScreen('dashboard')}
             className={`btn-ghost min-h-[44px] px-3 text-sm ${screen === 'dashboard' ? 'bg-teal-50 text-teal-700' : ''}`}
-            aria-label="Dashboard"
+            aria-label={t(language, 'dashboard')}
           >
             <LayoutDashboard size={18} />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden sm:inline">{t(language, 'dashboard')}</span>
           </button>
           <button
             onClick={() => setScreen('library')}
             className={`btn-ghost min-h-[44px] px-3 text-sm ${screen === 'library' ? 'bg-teal-50 text-teal-700' : ''}`}
-            aria-label="Signed documents"
+            aria-label={t(language, 'signedDocumentsLibrary')}
           >
             <FileText size={18} />
-            <span className="hidden sm:inline">Library</span>
+            <span className="hidden sm:inline">{t(language, 'library')}</span>
           </button>
           <button
             onClick={requestAdmin}
             className={`btn-ghost min-h-[44px] px-3 text-sm ${screen === 'admin' ? 'bg-teal-50 text-teal-700' : ''}`}
-            aria-label="Admin settings"
+            aria-label={t(language, 'adminClinicSettings')}
           >
             <Settings size={18} />
-            <span className="hidden sm:inline">Admin</span>
+            <span className="hidden sm:inline">{t(language, 'admin')}</span>
           </button>
         </div>
       </div>
@@ -275,8 +282,9 @@ export default function App() {
         {nav}
         <TemplateEditor
           template={activeTemplate}
+          language={language}
           onChange={(t) => {
-            setActiveTemplate(t);
+            setActiveTemplate(template);
             void persistTemplate(t);
           }}
           onBack={() => {
@@ -300,6 +308,7 @@ export default function App() {
         <ConsentFlow
           template={activeTemplate}
           clinic={settings}
+          language={language}
           onBack={() => {
             setActiveTemplate(null);
             setScreen('dashboard');
@@ -317,6 +326,7 @@ export default function App() {
         <Library
           records={records}
           clinic={settings}
+          language={language}
           onRecordsChange={() => void getSignedRecords().then(setRecords).catch(() => {})}
         />
       </div>
@@ -329,6 +339,7 @@ export default function App() {
         {nav}
         <Admin
           settings={settings}
+          language={language}
           onSettingsChange={setSettings}
           onBack={() => setScreen('dashboard')}
         />
@@ -341,24 +352,27 @@ export default function App() {
       {nav}
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <section className="rounded-2xl bg-teal-600 p-6 text-white sm:p-8">
-          <h1 className="text-2xl font-semibold sm:text-3xl">Welcome back</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl">{t(language, 'welcomeBack')}</h1>
           <p className="mt-1 text-teal-100">
-            {templates.filter((t) => !t.archived).length} consent templates and {records.length}{' '}
-            signed {records.length === 1 ? 'document' : 'documents'} on this device.
+            {t(language, 'templatesSummary', {
+              templates: templates.filter((template) => !template.archived).length,
+              records: records.length,
+              documents: records.length === 1 ? t(language, 'document') : t(language, 'documents'),
+            })}
           </p>
           <button onClick={() => void startNew()} className="btn mt-5 bg-white text-teal-700 hover:bg-teal-50">
-            <Plus size={20} /> New consent form
+            <Plus size={20} /> {t(language, 'newConsentForm')}
           </button>
         </section>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">Consent form templates</h2>
+          <h2 className="text-lg font-semibold text-slate-900">{t(language, 'consentFormTemplates')}</h2>
           <button
             onClick={() => setShowArchived((v) => !v)}
             className="btn-ghost min-h-[40px] px-3 text-sm"
           >
             {showArchived ? <ArchiveRestore size={16} /> : <Archive size={16} />}
-            {showArchived ? 'Hide archived' : 'Show archived'}
+            {showArchived ? t(language, 'hideArchived') : t(language, 'showArchived')}
           </button>
         </div>
 
@@ -366,7 +380,7 @@ export default function App() {
           <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             className="input pl-10"
-            placeholder="Search consent forms"
+            placeholder={t(language, 'searchConsentForms')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -377,62 +391,62 @@ export default function App() {
         )}
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {filtered.map((t) => (
-            <div key={t.id} className="card flex flex-col p-5">
+          {filtered.map((template) => (
+            <div key={template.id} className="card flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{t.title}</p>
+                  <p className="truncate font-semibold text-slate-900">{template.title}</p>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Modified {new Date(t.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {t(language, 'modified', { date: new Date(template.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) })}
                   </p>
                 </div>
-                {t.archived && (
+                {template.archived && (
                   <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-600">
-                    Archived
+                    {t(language, 'archived')}
                   </span>
                 )}
               </div>
               <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-500">
-                {t.intro || 'No introduction written yet.'}
+                {template.intro || t(language, 'noIntroduction')}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   onClick={() => {
-                    setActiveTemplate(t);
+                    setActiveTemplate(template);
                     setScreen('consent');
                   }}
                   className="btn-primary min-h-[44px] flex-1 px-3 text-sm"
                 >
-                  <FileSignature size={16} /> Open for patient
+                  <FileSignature size={16} /> {t(language, 'openForPatient')}
                 </button>
                 <button
                   onClick={() => {
-                    setActiveTemplate(t);
+                    setActiveTemplate(template);
                     setScreen('editor');
                   }}
                   className="btn-secondary min-h-[44px] px-3"
-                  aria-label={`Edit ${t.title}`}
+                  aria-label={`${t(language, 'edit')} ${template.title}`}
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   onClick={() => void duplicateTemplate(t)}
                   className="btn-secondary min-h-[44px] px-3"
-                  aria-label={`Duplicate ${t.title}`}
+                  aria-label={`${t(language, 'duplicate')} ${template.title}`}
                 >
                   <Copy size={16} />
                 </button>
                 <button
-                  onClick={() => void archiveTemplate(t)}
+                  onClick={() => void archiveTemplate(template)}
                   className="btn-secondary min-h-[44px] px-3"
-                  aria-label={t.archived ? `Unarchive ${t.title}` : `Archive ${t.title}`}
+                  aria-label={template.archived ? `${t(language, 'unarchive')} ${template.title}` : `${t(language, 'archive')} ${template.title}`}
                 >
-                  {t.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}
+                  {template.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}
                 </button>
                 <button
-                  onClick={() => setConfirmDelete(t)}
+                  onClick={() => setConfirmDelete(template)}
                   className="btn-secondary min-h-[44px] px-3 text-red-600"
-                  aria-label={`Delete ${t.title}`}
+                  aria-label={`${t(language, 'delete')} ${template.title}`}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -443,7 +457,7 @@ export default function App() {
             <div className="card p-10 text-center sm:col-span-2">
               <FileText size={40} className="mx-auto text-slate-300" />
               <p className="mt-3 text-slate-500">
-                {query ? 'No consent forms match your search.' : 'No consent forms yet.'}
+                {query ? t(language, 'noSearchMatch') : t(language, 'noTemplates')}
               </p>
             </div>
           )}
@@ -451,15 +465,15 @@ export default function App() {
 
         <div className="mb-10 mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">Recently signed</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{t(language, 'recentlySigned')}</h2>
             <button onClick={() => setScreen('library')} className="btn-ghost min-h-[40px] px-3 text-sm text-teal-700">
-              View all
+              {t(language, 'viewAll')}
             </button>
           </div>
           <div className="card mt-3 divide-y divide-slate-100">
             {recentSigned.length === 0 && (
               <p className="p-6 text-center text-sm text-slate-500">
-                Signed consent forms will appear here.
+                {t(language, 'signedWillAppear')}
               </p>
             )}
             {recentSigned.map((r) => (
@@ -482,9 +496,10 @@ export default function App() {
 
       {confirmDelete && (
         <ConfirmDialog
-          title="Delete this template?"
-          message={`"${confirmDelete.title}" will be permanently removed from this device. Signed documents already created from it are not affected.`}
-          confirmLabel="Delete template"
+          title={t(language, 'deleteTemplateTitle')}
+          message={t(language, 'deleteTemplateMessage', { title: confirmDelete.title })}
+          confirmLabel={t(language, 'deleteTemplateConfirm')}
+          language={language}
           destructive
           onConfirm={() => {
             const t = confirmDelete;
@@ -498,8 +513,8 @@ export default function App() {
       {pinPrompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={() => setPinPrompt(false)}>
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-slate-900">Admin access</h3>
-            <p className="mt-1 text-sm text-slate-500">Enter the admin PIN to continue.</p>
+            <h3 className="text-lg font-semibold text-slate-900">{t(language, 'adminAccess')}</h3>
+            <p className="mt-1 text-sm text-slate-500">{t(language, 'enterAdminPin')}</p>
             <input
               className="input mt-4 text-center text-2xl tracking-[0.4em]"
               type="password"
@@ -515,8 +530,8 @@ export default function App() {
             />
             {pinError && <p className="mt-2 text-sm text-red-600">{pinError}</p>}
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setPinPrompt(false)} className="btn-secondary flex-1">Cancel</button>
-              <button onClick={tryPin} disabled={pinInput.length === 0} className="btn-primary flex-1">Unlock</button>
+              <button onClick={() => setPinPrompt(false)} className="btn-secondary flex-1">{t(language, 'cancel')}</button>
+              <button onClick={tryPin} disabled={pinInput.length === 0} className="btn-primary flex-1">{t(language, 'unlock')}</button>
             </div>
           </div>
         </div>

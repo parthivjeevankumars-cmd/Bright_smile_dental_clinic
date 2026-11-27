@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Download, FileSignature, Printer, Share2, X } from 'lucide-react';
 import type { ClinicSettings, ConsentTemplate, SignedConsent } from '@/lib/types';
+import { t, type Language } from '@/lib/i18n';
 import { uid } from '@/lib/types';
 import { saveSignedRecord } from '@/lib/db';
 import { generateConsentPdf, safeFileName } from '@/lib/pdf';
@@ -9,13 +10,14 @@ import SignaturePad from '@/components/SignaturePad';
 interface ConsentFlowProps {
   template: ConsentTemplate;
   clinic: ClinicSettings;
+  language: Language;
   onBack: () => void;
   onSigned: (record: SignedConsent) => void;
 }
 
 type Phase = 'form' | 'generating' | 'done';
 
-export default function ConsentFlow({ template, clinic, onBack, onSigned }: ConsentFlowProps) {
+export default function ConsentFlow({ template, clinic, language, onBack, onSigned }: ConsentFlowProps) {
   const [patientName, setPatientName] = useState('');
   const [patientAge, setPatientAge] = useState('');
   const [patientGender, setPatientGender] = useState('');
@@ -93,22 +95,21 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <div className="card p-6 text-center sm:p-10">
           <CheckCircle2 size={56} className="mx-auto text-teal-600" />
-          <h2 className="mt-4 text-2xl font-semibold text-slate-900">Consent signed</h2>
+          <h2 className="mt-4 text-2xl font-semibold text-slate-900">{t(language, 'consentSigned')}</h2>
           <p className="mt-2 text-slate-600">
-            The signed consent for {record.patientName} has been saved on this device and the PDF is
-            ready.
+            {t(language, 'signedSavedPdf', { name: record.patientName })}
           </p>
           <div className="mt-8 flex flex-col gap-3">
             <a href={pdfUrl} download={pdfName.current} className="btn-primary w-full">
-              <Download size={20} /> Download PDF
+              <Download size={20} /> {t(language, 'downloadPdf')}
             </a>
             <div className="flex gap-3">
               <a href={pdfUrl} target="_blank" rel="noreferrer" className="btn-secondary flex-1">
-                <Printer size={18} /> Print
+                <Printer size={18} /> {t(language, 'print')}
               </a>
               {shareFile ? (
                 <button type="button" className="btn-secondary flex-1" onClick={share}>
-                  <Share2 size={18} /> Share
+                  <Share2 size={18} /> {t(language, 'share')}
                 </button>
               ) : (
                 <a href={pdfUrl} target="_blank" rel="noreferrer" className="btn-secondary flex-1">
@@ -117,12 +118,11 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
               )}
             </div>
             <button type="button" onClick={onBack} className="btn-ghost w-full">
-              Back to dashboard
+              {t(language, 'backToDashboard')}
             </button>
           </div>
           <p className="mt-6 text-xs text-slate-400">
-            Saved locally on this device only. You can find it any time in the Signed Documents
-            Library.
+            {t(language, 'savedLocally')}
           </p>
         </div>
       </div>
@@ -132,7 +132,7 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
       <button onClick={onBack} className="btn-ghost -ml-2">
-        <ArrowLeft size={20} /> Back
+        <ArrowLeft size={20} /> {t(language, 'back')}
       </button>
 
       <div className="card mt-4 p-5 sm:p-8">
@@ -146,34 +146,34 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="pt-name">Patient full name *</label>
-            <input id="pt-name" className="input" value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="Full name" />
+            <label className="label" htmlFor="pt-name">{t(language, 'patientFullName')}</label>
+            <input id="pt-name" className="input" value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder={t(language, 'fullName')} />
           </div>
           <div>
-            <label className="label" htmlFor="pt-age">Age *</label>
+            <label className="label" htmlFor="pt-age">{t(language, 'age')}</label>
             <input id="pt-age" className="input" type="number" inputMode="numeric" min={0} value={patientAge} onChange={(e) => setPatientAge(e.target.value)} placeholder="e.g. 34" />
           </div>
           <div>
-            <label className="label" htmlFor="pt-gender">Gender (optional)</label>
+            <label className="label" htmlFor="pt-gender">{t(language, 'genderOptional')}</label>
             <select id="pt-gender" className="input" value={patientGender} onChange={(e) => setPatientGender(e.target.value)}>
-              <option value="">Prefer not to say</option>
-              <option value="Female">Female</option>
-              <option value="Male">Male</option>
-              <option value="Other">Other</option>
+              <option value="">{t(language, 'preferNot')}</option>
+              <option value="Female">{t(language, 'female')}</option>
+              <option value="Male">{t(language, 'male')}</option>
+              <option value="Other">{t(language, 'other')}</option>
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="pt-phone">Contact number (optional)</label>
-            <input id="pt-phone" className="input" type="tel" inputMode="tel" value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} placeholder="Phone number" />
+            <label className="label" htmlFor="pt-phone">{t(language, 'contactOptional')}</label>
+            <input id="pt-phone" className="input" type="tel" inputMode="tel" value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} placeholder={t(language, 'phoneNumber')} />
           </div>
           <div>
-            <label className="label" htmlFor="pt-date">Date of treatment *</label>
+            <label className="label" htmlFor="pt-date">{t(language, 'treatmentDate')}</label>
             <input id="pt-date" className="input" type="date" max={todayIso} value={treatmentDate} onChange={(e) => setTreatmentDate(e.target.value)} />
           </div>
         </div>
 
         <div className="mt-8">
-          <h3 className="text-lg font-semibold text-slate-900">Consent agreement</h3>
+          <h3 className="text-lg font-semibold text-slate-900">{t(language, 'consentAgreement')}</h3>
           <div className="mt-3 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-5 leading-relaxed text-slate-700">
             <p className="whitespace-pre-wrap">{template.intro}</p>
             {template.sections.map((s) => (
@@ -183,7 +183,7 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
               </div>
             ))}
             <div className="mt-5">
-              <h4 className="font-semibold text-slate-900">Acknowledgement</h4>
+              <h4 className="font-semibold text-slate-900">{t(language, 'acknowledgementHeading')}</h4>
               <p className="mt-1 whitespace-pre-wrap">{template.acknowledgment}</p>
             </div>
           </div>
@@ -197,12 +197,12 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
             className="mt-0.5 h-6 w-6 shrink-0 rounded border-slate-300 accent-teal-600"
           />
           <span className="text-sm leading-relaxed text-slate-700">
-            I confirm that I have read and understood this agreement.
+            {t(language, 'agreementConfirmation')}
           </span>
         </label>
 
         <div className="mt-6">
-          <p className="label">Patient signature *</p>
+          <p className="label">{t(language, 'patientSignature')}</p>
           <SignaturePad onChange={setSignature} />
         </div>
 
@@ -218,11 +218,11 @@ export default function ConsentFlow({ template, clinic, onBack, onSigned }: Cons
           onClick={submit}
           className="btn-primary mt-6 w-full text-lg"
         >
-          {phase === 'generating' ? 'Creating PDF...' : 'Submit & generate PDF'}
+          {phase === 'generating' ? t(language, 'creatingPdf') : t(language, 'submitGeneratePdf')}
         </button>
         {!canSubmit && phase === 'form' && (
           <p className="mt-2 text-center text-xs text-slate-400">
-            Name, age, the confirmation tick and a signature are required.
+            {t(language, 'requiredFields')}
           </p>
         )}
       </div>

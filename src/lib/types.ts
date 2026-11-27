@@ -16,6 +16,8 @@ export interface ConsentTemplate {
   updatedAt: number;
 }
 
+import type { Language } from './i18n';
+
 export interface ClinicSettings {
   id: 'clinic';
   name: string;
@@ -24,6 +26,7 @@ export interface ClinicSettings {
   email: string;
   address: string;
   pin: string | null;
+  language: Language;
 }
 
 export interface SignedConsent {

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { ArrowLeft, Copy, Plus, Save, Trash2 } from 'lucide-react';
 import type { ConsentSection, ConsentTemplate } from '@/lib/types';
+import { t, type Language } from '@/lib/i18n';
 import { uid } from '@/lib/types';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface TemplateEditorProps {
   template: ConsentTemplate;
+  language: Language;
   onChange: (t: ConsentTemplate) => void;
   onBack: () => void;
   onDuplicate: () => void;
@@ -14,6 +16,7 @@ interface TemplateEditorProps {
 
 export default function TemplateEditor({
   template,
+  language,
   onChange,
   onBack,
   onDuplicate,
@@ -35,7 +38,7 @@ export default function TemplateEditor({
   const addSection = () => {
     touch({
       ...template,
-      sections: [...template.sections, { id: uid(), heading: 'New section', body: '' }],
+      sections: [...template.sections, { id: uid(), heading: t(language, 'newSection'), body: '' }],
     });
   };
 
@@ -47,14 +50,14 @@ export default function TemplateEditor({
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button onClick={onBack} className="btn-ghost -ml-2">
-          <ArrowLeft size={20} /> Back to dashboard
+          <ArrowLeft size={20} /> {t(language, 'backToDashboard')}
         </button>
         <div className="flex flex-wrap gap-2">
           <button onClick={onDuplicate} className="btn-secondary" type="button">
-            <Copy size={18} /> Duplicate
+            <Copy size={18} /> {t(language, 'duplicate')}
           </button>
           <button onClick={() => setConfirmDelete(true)} className="btn-secondary text-red-600" type="button">
-            <Trash2 size={18} /> Delete
+            <Trash2 size={18} /> {t(language, 'delete')}
           </button>
         </div>
       </div>
@@ -62,7 +65,7 @@ export default function TemplateEditor({
       <div className="card mt-4 p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="tpl-title">Form title</label>
+            <label className="label" htmlFor="tpl-title">{t(language, 'formTitle')}</label>
             <input
               id="tpl-title"
               className="input"
@@ -71,7 +74,7 @@ export default function TemplateEditor({
             />
           </div>
           <div>
-            <label className="label" htmlFor="tpl-treatment">Treatment name (shown to patient)</label>
+            <label className="label" htmlFor="tpl-treatment">{t(language, 'treatmentName')}</label>
             <input
               id="tpl-treatment"
               className="input"
@@ -82,7 +85,7 @@ export default function TemplateEditor({
         </div>
 
         <div className="mt-4">
-          <label className="label" htmlFor="tpl-intro">Introduction paragraph</label>
+          <label className="label" htmlFor="tpl-intro">{t(language, 'introduction')}</label>
           <textarea
             id="tpl-intro"
             className="input min-h-[110px] py-3 leading-relaxed"
@@ -93,9 +96,9 @@ export default function TemplateEditor({
 
         <div className="mt-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-900">Sections</h3>
+            <h3 className="text-base font-semibold text-slate-900">{t(language, 'sections')}</h3>
             <button onClick={addSection} className="btn-secondary min-h-[40px] px-3 text-sm" type="button">
-              <Plus size={16} /> Add section
+              <Plus size={16} /> {t(language, 'addSection')}
             </button>
           </div>
           <div className="mt-3 space-y-4">
@@ -105,13 +108,13 @@ export default function TemplateEditor({
                   <input
                     className="input flex-1 font-semibold"
                     value={s.heading}
-                    placeholder="Section heading"
+                    placeholder={t(language, 'sectionHeading')}
                     onChange={(e) => updateSection(s.id, { heading: e.target.value })}
                   />
                   <button
                     onClick={() => removeSection(s.id)}
                     className="btn-ghost min-h-[48px] px-3 text-red-500"
-                    aria-label={`Remove section ${s.heading || ''}`}
+                    aria-label={t(language, 'removeSection', { heading: s.heading || '' })}
                     type="button"
                   >
                     <Trash2 size={18} />
@@ -120,21 +123,21 @@ export default function TemplateEditor({
                 <textarea
                   className="input mt-2 min-h-[100px] py-3 leading-relaxed"
                   value={s.body}
-                  placeholder="Section text"
+                  placeholder={t(language, 'sectionText')}
                   onChange={(e) => updateSection(s.id, { body: e.target.value })}
                 />
               </div>
             ))}
             {template.sections.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-                No sections yet. Use "Add section" to build the agreement.
+                {t(language, 'noSections')}
               </p>
             )}
           </div>
         </div>
 
         <div className="mt-6">
-          <label className="label" htmlFor="tpl-ack">Acknowledgement text</label>
+          <label className="label" htmlFor="tpl-ack">{t(language, 'acknowledgement')}</label>
           <textarea
             id="tpl-ack"
             className="input min-h-[90px] py-3 leading-relaxed"
@@ -145,23 +148,23 @@ export default function TemplateEditor({
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-500">
-            Last modified {new Date(template.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {t(language, 'modified', { date: new Date(template.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) })}
           </p>
           <button onClick={onBack} className="btn-primary" type="button">
-            <Save size={18} /> Done editing
+            <Save size={18} /> {t(language, 'doneEditing')}
           </button>
         </div>
         <p className="mt-3 text-xs text-slate-400">
-          Every change is saved to this device automatically. Signed documents made from this
-          template keep the wording they were signed with.
+          {t(language, 'autoSaved')}
         </p>
       </div>
 
       {confirmDelete && (
         <ConfirmDialog
-          title="Delete this template?"
-          message={`"${template.title}" and its wording will be permanently removed from this device. Signed documents already created from it are not affected.`}
-          confirmLabel="Delete template"
+          title={t(language, 'deleteTemplateTitle')}
+          message={t(language, 'deleteTemplateMessage', { title: template.title })}
+          confirmLabel={t(language, 'deleteTemplateConfirm')}
+          language={language}
           destructive
           onConfirm={() => {
             setConfirmDelete(false);

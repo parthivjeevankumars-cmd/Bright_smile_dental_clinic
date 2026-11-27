@@ -112,6 +112,7 @@ export const DEFAULT_SETTINGS: ClinicSettings = {
   email: '',
   address: '',
   pin: null,
+  language: 'en',
 };
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
@@ -211,8 +212,15 @@ export async function deleteSignedRecord(id: string): Promise<void> {
 export async function getSettings(): Promise<ClinicSettings> {
   try {
     const db = await getDb();
-    const stored = (await db.get('settings', 'clinic')) as ClinicSettings | undefined;
-    return stored ?? { ...DEFAULT_SETTINGS };
+    const stored = (await db.get('settings', 'clinic')) as Partial<ClinicSettings> | undefined;
+    const settings: ClinicSettings = {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      id: 'clinic',
+      language: stored?.language === 'hi' || stored?.language === 'mr' ? stored.language : 'en',
+    };
+    if (settings.name === 'Bright Smile Dental Clinic') settings.name = DEFAULT_SETTINGS.name;
+    return settings;
   } catch (err) {
     console.error('Failed to load settings', err);
     throw new Error('Could not read clinic settings from this device.');
@@ -222,7 +230,7 @@ export async function getSettings(): Promise<ClinicSettings> {
 export async function saveSettings(settings: ClinicSettings): Promise<void> {
   try {
     const db = await getDb();
-    await db.put('settings', settings);
+    await db.put('settings', { ...settings, language: settings.language ?? 'en' });
   } catch (err) {
     console.error('Failed to save settings', err);
     throw new Error('Clinic settings could not be saved on this device.');

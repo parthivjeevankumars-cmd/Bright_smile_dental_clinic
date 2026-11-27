@@ -1,7 +1,7 @@
 {
-  "name": "Dental Consent Manager",
-  "short_name": "Consents",
-  "description": "Offline-first dental consent form management for clinics",
+  "name": "Dental Bliss Consent Manager",
+  "short_name": "Dental Bliss",
+  "description": "Offline-first dental consent form management for Dental Bliss"
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
